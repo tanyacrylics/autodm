@@ -59,33 +59,8 @@ alt="Tanyacrylics Logo">
 
     </div>
 
-    <div class="gallery-grid">
-
-        <div class="art-card">
-            <img src="images/ganesha.jpeg" alt="Ganesha Painting">
-        </div>
-
-        <div class="art-card">
-            <img src="images/shiva.jpeg" alt="Shiva Painting">
-        </div>
-
-        <div class="art-card">
-            <img src="images/namastehanuman.jpeg" alt="Namaste Hanuman Painting">
-        </div>
-
-        <div class="art-card">
-            <img src="images/premanand.jpeg" alt="Premanand Painting">
-        </div>
-
-        <div class="art-card">
-            <img src="images/cute_kanha.jpeg" alt="Cute Kanha Painting">
-        </div>
-        
-        <div class="art-card">
-            <img src="images/ramtexthanuman.jpeg" alt="Ram Text Hanuman Painting">
-        </div>
-        
-    </div>
+    <!-- 10-Tile Dynamic Mosaic Grid -->
+    <div class="mosaic-grid" id="mosaicGrid"></div>
 
     <div class="instagram-box">
 
@@ -126,6 +101,105 @@ alt="Tanyacrylics Logo">
     </svg>
 </span>
 </a>
+
+<script>
+  // Add 10 or more of your painting file paths & titles below
+  const ARTWORKS = [
+    { src: "images/ganesha.jpeg", title: "Ganesha" },
+    { src: "images/shiva.jpeg", title: "Shiva" },
+    { src: "images/namastehanuman.jpeg", title: "Namaste Hanuman" },
+    { src: "images/premanand.jpeg", title: "Premanand Ji" },
+    { src: "images/cute_kanha.jpeg", title: "Cute Kanha" },
+    { src: "images/ramtexthanuman.jpeg", title: "Ram Text Hanuman" },
+    { src: "images/art7.jpeg", title: "Artwork 7" },
+    { src: "images/art8.jpeg", title: "Artwork 8" },
+    { src: "images/art9.jpeg", title: "Artwork 9" },
+    { src: "images/art10.jpeg", title: "Artwork 10" },
+    { src: "images/art11.jpeg", title: "Artwork 11" },
+    { src: "images/art12.jpeg", title: "Artwork 12" }
+  ];
+
+  // 10-tile asymmetric mosaic layout pattern
+  const MOSAIC_SLOTS = [
+    "mosaic-big",
+    "mosaic-tall",
+    "",
+    "",
+    "mosaic-wide",
+    "mosaic-tall",
+    "mosaic-big",
+    "",
+    "mosaic-wide",
+    ""
+  ];
+
+  const mosaicGrid = document.getElementById("mosaicGrid");
+  let activeIndices = [];
+  let isPaused = false;
+
+  function getInitialIndices() {
+    const indices = ARTWORKS.map((_, idx) => idx);
+    for (let i = indices.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [indices[i], indices[j]] = [indices[j], indices[i]];
+    }
+    return indices.slice(0, Math.min(MOSAIC_SLOTS.length, ARTWORKS.length));
+  }
+
+  function renderMosaic() {
+    activeIndices = getInitialIndices();
+    mosaicGrid.innerHTML = "";
+
+    activeIndices.forEach((artIdx, slotIdx) => {
+      const art = ARTWORKS[artIdx];
+      const spanClass = MOSAIC_SLOTS[slotIdx] || "";
+      const card = document.createElement("div");
+      card.className = `art-card mosaic-tile ${spanClass}`.trim();
+      card.innerHTML = `
+        <img src="${art.src}" alt="${art.title}">
+        <div class="mosaic-caption">${art.title}</div>
+      `;
+      mosaicGrid.appendChild(card);
+    });
+  }
+
+  function rotateRandomTile() {
+    if (isPaused || ARTWORKS.length <= activeIndices.length) return;
+
+    const available = ARTWORKS
+      .map((_, idx) => idx)
+      .filter((idx) => !activeIndices.includes(idx));
+
+    if (available.length === 0) return;
+
+    const slotIdx = Math.floor(Math.random() * activeIndices.length);
+    const nextArtIdx = available[Math.floor(Math.random() * available.length)];
+    const nextArt = ARTWORKS[nextArtIdx];
+
+    const tile = mosaicGrid.children[slotIdx];
+    const img = tile.querySelector("img");
+    const caption = tile.querySelector(".mosaic-caption");
+
+    const preloader = new Image();
+    preloader.src = nextArt.src;
+    preloader.onload = () => {
+      img.classList.add("is-fading");
+      setTimeout(() => {
+        activeIndices[slotIdx] = nextArtIdx;
+        img.src = nextArt.src;
+        img.alt = nextArt.title;
+        caption.textContent = nextArt.title;
+        img.classList.remove("is-fading");
+      }, 450);
+    };
+  }
+
+  mosaicGrid.addEventListener("mouseenter", () => { isPaused = true; });
+  mosaicGrid.addEventListener("mouseleave", () => { isPaused = false; });
+
+  renderMosaic();
+  setInterval(rotateRandomTile, 3500);
+</script>
     
 </body>
 
