@@ -1291,6 +1291,123 @@ linear-gradient(
   grid-column: span 2;
   grid-row: span 1;
 }
+/* ================= HONEYCOMB HEXAGON MOSAIC ================= */
+.hex-mosaic-wrapper {
+  width: 100%;
+  overflow-x: hidden;
+  padding: 20px 0 40px;
+}
+
+.hex-mosaic {
+  --hex-w: 230px;
+  --hex-h: calc(var(--hex-w) * 1.1547);
+  --hex-gap: 10px;
+  --gold-border: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hex-row {
+  display: flex;
+  justify-content: center;
+  gap: var(--hex-gap);
+  /* Pull rows vertically so hexagons interlock cleanly */
+  margin-top: calc((var(--hex-h) * -0.25) + (var(--hex-gap) * 0.866));
+}
+
+.hex-row:first-child {
+  margin-top: 0;
+}
+
+/* Outer metallic gold hexagon frame */
+.hex-border {
+  width: var(--hex-w);
+  height: var(--hex-h);
+  background: linear-gradient(135deg, #f3d27a 0%, #c89b3c 50%, #8c661c 100%);
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.35s ease, filter 0.35s ease;
+  cursor: pointer;
+}
+
+.hex-border:hover {
+  transform: scale(1.04);
+  filter: brightness(1.08);
+  z-index: 2;
+}
+
+/* Inner painting container inset by the gold border thickness */
+.hex-inner {
+  position: relative;
+  width: calc(var(--hex-w) - (var(--gold-border) * 2));
+  height: calc(var(--hex-h) - (var(--gold-border) * 2));
+  background: #141414;
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  overflow: hidden;
+}
+
+.hex-inner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 1;
+  transition: opacity 0.8s ease, transform 0.6s ease;
+}
+
+.hex-inner img.is-fading {
+  opacity: 0;
+}
+
+.hex-border:hover .hex-inner img {
+  transform: scale(1.06);
+}
+
+.hex-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 14%;
+  padding: 12px 10px 8px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.85), transparent);
+  color: #f6e7c1;
+  text-align: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.hex-border:hover .hex-caption {
+  opacity: 1;
+}
+
+/* Tablet scaling */
+@media (max-width: 980px) {
+  .hex-mosaic {
+    --hex-w: 165px;
+    --hex-gap: 8px;
+    --gold-border: 3px;
+  }
+}
+
+/* Mobile scaling: 2-3-2-3 staggered honeycomb */
+@media (max-width: 680px) {
+  .hex-mosaic {
+    --hex-w: 138px;
+    --hex-gap: 6px;
+    --gold-border: 3px;
+  }
+
+  .hex-row {
+    flex-wrap: wrap;
+    max-width: calc((var(--hex-w) * 2) + var(--hex-gap) + 20px);
+  }
+}
 
 .mosaic-tile.mosaic-tall {
   grid-column: span 1;
