@@ -59,8 +59,10 @@ alt="Tanyacrylics Logo">
 
     </div>
 
-    <!-- 10-Tile Dynamic Mosaic Grid -->
-    <div class="mosaic-grid" id="mosaicGrid"></div>
+    <!-- 10-Tile Honeycomb Hexagon Mosaic -->
+    <div class="hex-mosaic-wrapper">
+        <div class="hex-mosaic" id="hexMosaic"></div>
+    </div>
 
     <div class="instagram-box">
 
@@ -103,7 +105,7 @@ alt="Tanyacrylics Logo">
 </a>
 
 <script>
-  // Add 10 or more of your painting file paths & titles below
+  // Add 10 or more paintings here (12+ recommended so random swaps always show fresh art)
   const ARTWORKS = [
     { src: "images/ganesha.jpeg", title: "Ganesha" },
     { src: "images/shiva.jpeg", title: "Shiva" },
@@ -119,22 +121,13 @@ alt="Tanyacrylics Logo">
     { src: "images/art12.jpeg", title: "Artwork 12" }
   ];
 
-  // 10-tile asymmetric mosaic layout pattern
-  const MOSAIC_SLOTS = [
-    "mosaic-big",
-    "mosaic-tall",
-    "",
-    "",
-    "mosaic-wide",
-    "mosaic-tall",
-    "mosaic-big",
-    "",
-    "mosaic-wide",
-    ""
-  ];
+  // 10-tile honeycomb layout: Row 1 (3), Row 2 (4 interlocking), Row 3 (3)
+  const HONEYCOMB_ROWS = [3, 4, 3];
+  const TOTAL_TILES = 10;
 
-  const mosaicGrid = document.getElementById("mosaicGrid");
+  const hexMosaic = document.getElementById("hexMosaic");
   let activeIndices = [];
+  let tileElements = [];
   let isPaused = false;
 
   function getInitialIndices() {
@@ -143,27 +136,39 @@ alt="Tanyacrylics Logo">
       const j = Math.floor(Math.random() * (i + 1));
       [indices[i], indices[j]] = [indices[j], indices[i]];
     }
-    return indices.slice(0, Math.min(MOSAIC_SLOTS.length, ARTWORKS.length));
+    return indices.slice(0, Math.min(TOTAL_TILES, ARTWORKS.length));
   }
 
-  function renderMosaic() {
+  function renderHoneycomb() {
     activeIndices = getInitialIndices();
-    mosaicGrid.innerHTML = "";
+    hexMosaic.innerHTML = "";
+    tileElements = [];
 
-    activeIndices.forEach((artIdx, slotIdx) => {
-      const art = ARTWORKS[artIdx];
-      const spanClass = MOSAIC_SLOTS[slotIdx] || "";
-      const card = document.createElement("div");
-      card.className = `art-card mosaic-tile ${spanClass}`.trim();
-      card.innerHTML = `
-        <img src="${art.src}" alt="${art.title}">
-        <div class="mosaic-caption">${art.title}</div>
-      `;
-      mosaicGrid.appendChild(card);
+    let cursor = 0;
+    HONEYCOMB_ROWS.forEach((rowCount, rowIndex) => {
+      const rowEl = document.createElement("div");
+      rowEl.className = `hex-row ${rowIndex % 2 === 1 ? "hex-row-offset" : ""}`.trim();
+
+      for (let i = 0; i < rowCount && cursor < activeIndices.length; i++) {
+        const art = ARTWORKS[activeIndices[cursor]];
+        const hexOuter = document.createElement("div");
+        hexOuter.className = "hex-border";
+        hexOuter.innerHTML = `
+          <div class="hex-inner">
+            <img src="${art.src}" alt="${art.title}">
+            <div class="hex-caption">${art.title}</div>
+          </div>
+        `;
+        rowEl.appendChild(hexOuter);
+        tileElements.push(hexOuter);
+        cursor++;
+      }
+
+      hexMosaic.appendChild(rowEl);
     });
   }
 
-  function rotateRandomTile() {
+  function rotateRandomHex() {
     if (isPaused || ARTWORKS.length <= activeIndices.length) return;
 
     const available = ARTWORKS
@@ -172,13 +177,13 @@ alt="Tanyacrylics Logo">
 
     if (available.length === 0) return;
 
-    const slotIdx = Math.floor(Math.random() * activeIndices.length);
+    const slotIdx = Math.floor(Math.random() * tileElements.length);
     const nextArtIdx = available[Math.floor(Math.random() * available.length)];
     const nextArt = ARTWORKS[nextArtIdx];
 
-    const tile = mosaicGrid.children[slotIdx];
+    const tile = tileElements[slotIdx];
     const img = tile.querySelector("img");
-    const caption = tile.querySelector(".mosaic-caption");
+    const caption = tile.querySelector(".hex-caption");
 
     const preloader = new Image();
     preloader.src = nextArt.src;
@@ -194,11 +199,11 @@ alt="Tanyacrylics Logo">
     };
   }
 
-  mosaicGrid.addEventListener("mouseenter", () => { isPaused = true; });
-  mosaicGrid.addEventListener("mouseleave", () => { isPaused = false; });
+  hexMosaic.addEventListener("mouseenter", () => { isPaused = true; });
+  hexMosaic.addEventListener("mouseleave", () => { isPaused = false; });
 
-  renderMosaic();
-  setInterval(rotateRandomTile, 3500);
+  renderHoneycomb();
+  setInterval(rotateRandomHex, 3500);
 </script>
     
 </body>
